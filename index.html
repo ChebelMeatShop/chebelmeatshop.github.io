@@ -2592,6 +2592,7 @@ function renderListsSheet() {
   h += '<input type="text" id="listInput" placeholder="' + esc(cur.ph) + '" value="' + esc(STATE.listInput) + '" oninput="STATE.listInput=this.value" onkeydown="if(event.key===\'Enter\')addListItem()">';
   h += '<button onclick="addListItem()">+ Add</button>';
   h += '</div></div>';
+  h += '<a href="recover.html" style="display:block;margin:18px 0 0;padding:14px;text-align:center;border-radius:12px;background:#e4ede4;color:#1b3a2d;font-weight:700;font-size:14px;text-decoration:none">Recovery export (read-only)</a>';
   h += '<div style="height:30px"></div>';
   h += '</div></div></div>';
   return h;
