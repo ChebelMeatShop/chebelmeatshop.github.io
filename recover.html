@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'">
+<title>Chebel Recovery Export</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--forest:#1b3a2d;--mid:#2d4a37;--rule:#b8ccb8;--ivory:#f8f6f0}
+html{background:var(--forest)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;background:var(--ivory);color:#0d1a10;min-height:100vh;min-height:100dvh;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+header{background:var(--forest);color:#fff;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 14px calc(16px + env(safe-area-inset-left))}
+header h1{font-size:20px;font-weight:700}
+header p{font-size:13px;color:#8ab89a;margin-top:3px}
+main{padding:14px calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:16px}
+.card h2{font-size:16px;margin-bottom:8px}
+.banner{border-radius:12px;padding:14px;font-size:15px;line-height:1.45;font-weight:600}
+.b-ok{background:#dcfce7;color:#14532d}.b-warn{background:#fef3c7;color:#78350f}.b-bad{background:#fee2e2;color:#7f1d1d}
+.small{font-size:13px;color:var(--mid);line-height:1.5}
+button,label.btn{display:block;width:100%;min-height:50px;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:700;background:var(--forest);color:#fff;text-align:center;cursor:pointer;margin-top:10px}
+button.sec,label.btn.sec{background:#e4ede4;color:var(--forest)}
+button:disabled{opacity:.45}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:7px 4px;border-bottom:1px solid #e5ece5;text-align:left;vertical-align:top;word-break:break-word}
+th{font-size:11px;color:var(--mid);text-transform:uppercase;letter-spacing:.5px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.v{text-align:right;font-variant-numeric:tabular-nums}
+.k{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+ul.res{list-style:none;font-size:14px;line-height:1.6}
+ul.res li{padding:3px 0}
+textarea{width:100%;height:160px;font-size:16px;margin-top:8px}
+input[type=file]{display:none}
+.hide{display:none}
+details{border-top:1px solid #e5ece5;padding:2px 0}
+details>summary{list-style:none;cursor:pointer;padding:12px 0;min-height:44px;font-size:15px;font-weight:600}
+details>summary::-webkit-details-marker{display:none}
+details>summary .h{display:block;font-weight:400;font-size:13px;color:var(--mid);margin-top:2px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin-left:6px;font-weight:700;vertical-align:1px}
+.t-ok{background:#dcfce7;color:#14532d}.t-absent{background:#e5e7eb;color:#374151}.t-error{background:#fee2e2;color:#7f1d1d}
+.r{padding:7px 0;border-bottom:1px solid #e5ece5;font-size:13px}
+.r .l{display:block;color:var(--mid);font-size:12px}
+.r .vv{display:block;font-weight:600;word-break:break-word;font-variant-numeric:tabular-nums}
+.det{font-size:12px;color:var(--mid);line-height:1.5;margin:4px 0 8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chebel Recovery Export <span style="font-weight:400;font-size:13px">v3.3</span></h1>
+  <p>Copies your stored records into a file. The page contains no code that writes to storage.</p>
+  <a href="./" style="display:inline-block;margin-top:8px;padding:8px 0;color:#cfe8d6;font-size:14px;font-weight:600">&lsaquo; Back to accounts app</a>
+</header>
+<main>
+  <div class="banner b-warn" id="banner">Reading storage…</div>
+  <div class="banner b-bad hide" id="crit" role="alert"></div>
+
+  <div class="card">
+    <h2>Where you are</h2>
+    <p class="small" id="where"></p>
+    <p class="small" style="margin-top:8px">Browsers and home-screen apps each keep their <b>own separate</b> storage. This page only sees the records of the browser or app it is opened in. Open it in the <b>same place you normally use the accounts app</b>.</p>
+  </div>
+
+  <div class="card">
+    <h2>Storage keys found</h2>
+    <div id="keys"></div>
+  </div>
+
+  <div class="card">
+    <h2>What was recovered: control totals</h2>
+    <p class="small">Compare these with the figures in your accounts app. They are calculated from the stored records, with the old app's rules, only to help you judge whether the recovery is complete. The raw records in the file are never altered.</p>
+    <div id="sum" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Save the recovery file</h2>
+    <p class="small">Tap <b>Share / Save to Files</b>, then choose <b>Save to Files</b> → <b>iCloud Drive</b>. Each file has a new timestamped name; nothing is overwritten.</p>
+    <p class="small" id="fresh" role="status" style="margin-top:8px"></p>
+    <p class="small" style="margin-top:8px"><b>Never upload this file to GitHub or anywhere public.</b> It contains your confidential business records. Only <span class="k">recover.html</span> itself belongs on GitHub.</p>
+    <button id="share" disabled>Share / Save to Files</button>
+    <button id="dl" class="sec" disabled>Download file instead</button>
+    <button id="txt" class="sec" disabled>Show as text (last resort)</button>
+    <textarea id="ta" class="hide" readonly></textarea>
+    <button id="cp" class="sec hide">Copy text</button>
+    <button id="refresh" class="sec">Re-read storage</button>
+    <p class="small" id="status" style="margin-top:10px" role="status"></p>
+  </div>
+
+  <div class="card">
+    <h2>2. Check the saved file</h2>
+    <p class="small">The share sheet cannot confirm a file was really saved. Pick the file you saved from the Files app. This page checks that the file has the exact expected structure, is <b>intact</b> (per-key and whole-file checksums) and <b>complete</b> (every key and control total compared with what is stored now), then gives one verdict: <b>VERIFIED</b>, <b>VERIFIED WITH WARNINGS</b> or <b>NOT VERIFIED</b>. If this browser cannot calculate checksums the verdict is always NOT VERIFIED. A checksum detects corruption only; it does not prove the accounting is right.</p>
+    <label class="btn sec" for="verify">Choose saved file…</label>
+    <input type="file" id="verify" accept=".json,application/json">
+    <ul class="res" id="vres"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Safety, stated precisely</h2>
+    <p class="small">This page reads storage and never calls any function that writes, deletes or changes it. As an extra precaution, the three standard storage write functions are disabled inside this page; that is a safeguard, not a sandbox, so the real assurance is that the source is short and can be read. It has no network access, loads no outside scripts, fonts or analytics, and does not touch session storage, IndexedDB, caches, cookies or service workers. If your stored records change while this page is open, the prepared file is withdrawn and must be re-read, so a stale copy cannot be saved. Keep your accounts app, browser data and home-screen icon exactly as they are until you have checked the saved file.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  // Extra precaution: disable the standard storage write functions inside this page.
+  var P0 = Storage.prototype;
+  ['setItem', 'removeItem', 'clear'].forEach(function (m) {
+    P0[m] = function () { throw new Error('Read-only recovery page: storage writes are blocked'); };
+  });
+
+  var enc = new TextEncoder();
+  var $ = function (id) { return document.getElementById(id); };
+  var EXPECTED = ['chebel:data', 'chebel:lists', 'chebel:step', 'chebel:weeks', 'chebel:customers', 'chebel:payments', 'chebel:invoices',
+    'chebel:monthly_expenses', 'chebel:expense_categories', 'chebel:cash_flow', 'chebel:credit_ledger',
+    'chebel:supplier_ledger', 'chebel:cash_register'];
+  // Which old-backup field each stored key corresponds to (helps reconcile with a standard backup)
+  var BACKUP_MAP = { 'chebel:data': 'weeklyData', 'chebel:lists': 'lists', 'chebel:step': 'step', 'chebel:weeks': 'weeks',
+    'chebel:monthly_expenses': 'monthlyExpenses', 'chebel:expense_categories': 'expenseCategories', 'chebel:customers': 'customers',
+    'chebel:payments': 'payments', 'chebel:invoices': 'invoices', 'chebel:cash_flow': 'cashFlow',
+    'chebel:credit_ledger': '(not in old standard backups)', 'chebel:supplier_ledger': '(not used by the current app version)', 'chebel:cash_register': '(not in old standard backups)' };
+  // supplier_ledger is NOT critical: the original app never created it (it only exists in the 8 Nov build), so its absence is normal.
+  var CRITICAL = ['chebel:weeks', 'chebel:data', 'chebel:customers', 'chebel:payments', 'chebel:cash_register', 'chebel:credit_ledger'];
+  var TOP_FIELDS = ['format', 'formatVersion', 'tool', 'exportedAt', 'origin', 'href', 'standalone', 'userAgent', 'keyCount', 'totalBytes', 'recordsSha256', 'contentSha256',
+    'readErrors', 'expectedKeysAbsent', 'criticalKeysAbsent', 'criticalKeysNullOrInvalid', 'note', 'summary', 'entries'];
+  var HAS_CRYPTO = !!(window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === 'function');
+  var FILE = null, TEXT = '', CUR = null, STALE = false;
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  // Never returns a placeholder: without crypto it rejects, so no check can silently pass.
+  function sha(s) {
+    if (!HAS_CRYPTO) return Promise.reject(new Error('SHA-256 is unavailable in this browser context (the page must be opened over https).'));
+    return crypto.subtle.digest('SHA-256', enc.encode(s)).then(hex);
+  }
+  function fmtBytes(n) { return n < 1024 ? n + ' B' : (n / 1024).toFixed(1) + ' KB'; }
+  function p2(n) { return ('0' + n).slice(-2); }
+  function stamp(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '_' + p2(d.getHours()) + '-' + p2(d.getMinutes()) + '-' + p2(d.getSeconds()); }
+  function setStatus(t) { $('status').textContent = t; }
+
+  // ---------- money / quantity helpers (integer cents and grams, no float totals) ----------
+  function money(c) { var neg = c < 0; c = Math.abs(c); var s = String(Math.floor(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (neg ? '-' : '') + s + '.' + ('0' + (c % 100)).slice(-2); }
+  function kg(g) { var neg = g < 0; g = Math.abs(g); return (neg ? '-' : '') + Math.floor(g / 1000) + '.' + ('00' + (g % 1000)).slice(-3); }
+  function num(x, st) { if (x === '' || x === null || x === undefined) return 0; var n = parseFloat(x); if (isNaN(n)) { st.bad++; return 0; } return n; }
+  function cents(n) { return Math.round(n * 100); }
+  function grams(n) { return Math.round(n * 1000); }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+
+  // ---------- control-total summary, built only from the raw stored strings ----------
+  function buildSummary(raw) {
+    var P = {};
+    Object.keys(raw).forEach(function (k) { var r = raw[k], v = null, ok = false; try { v = JSON.parse(r); ok = true; } catch (e) { } P[k] = { valid: ok, value: v }; });
+    var sections = [];
+    function state(k) { var p = P[k]; if (!p) return 'absent'; if (!p.valid) return 'unreadable'; if (p.value === null) return 'null'; return 'ok'; }
+    function val(k) { return P[k] && P[k].valid ? P[k].value : undefined; }
+    function sec(id, title, fn) {
+      var s = { id: id, title: title, status: 'ok', head: '', rows: [], detail: [] };
+      try { fn(s); } catch (e) { s.status = 'error'; s.head = 'Could not be summarised'; s.rows.push(['Problem', String(e && e.message)]); s.rows.push(['Raw data', 'kept unchanged in the file']); }
+      sections.push(s);
+    }
+    function gate(s, k, label) {
+      var t = state(k);
+      if (t === 'absent') { s.status = 'absent'; s.head = 'Key not present in this browser'; s.rows.push([label || k, 'key absent']); return false; }
+      if (t === 'unreadable') { s.status = 'error'; s.head = 'Stored text is not valid JSON'; s.rows.push([label || k, 'not valid JSON; the original text is preserved in the file']); return false; }
+      if (t === 'null') { s.head = 'Stored as null (empty)'; s.rows.push([label || k, 'stored as null']); return false; }
+      return true;
+    }
+    function weekTotals(d, st) {
+      var o = { cash: 0, juice: 0, cheque: 0, credit: 0, purch: 0, owed: 0, open: 0, close: 0, nCredit: 0, nPurch: 0 }, k;
+      if (d.cash && typeof d.cash === 'object') for (k in d.cash) o.cash += cents(num(d.cash[k], st));
+      if (d.juice && typeof d.juice === 'object') for (k in d.juice) o.juice += cents(num(d.juice[k], st));
+      o.cheque = cents(num(d.cheque, st));
+      arr(d.creditEntries).forEach(function (e) { o.credit += cents(num(e.amount, st)); o.nCredit++; });
+      arr(d.purchases).forEach(function (p) { var a = num(p.amount, st), c = cents(a); o.purch += c; if (a < 0 || p.isOwed === true) o.owed += Math.abs(c); o.nPurch++; });
+      arr(d.openingStock).forEach(function (x) { o.open += cents(num(x.amount, st)); });
+      arr(d.closingStock).forEach(function (x) { o.close += cents(num(x.amount, st)); });
+      o.rev = o.cash + o.juice + o.cheque + o.credit;
+      return o;
+    }
+    function blocks() {   // every week block the old app reads: archived weeks + current draft
+      var out = [], w = val('chebel:weeks'), d = val('chebel:data');
+      arr(w).forEach(function (x) { if (x && x.data) out.push({ d: x.data, src: 'archived' }); });
+      if (d && typeof d === 'object') out.push({ d: d, src: 'draft' });
+      return out;
+    }
+
+    sec('weeks', 'Archived weeks', function (s) {
+      if (!gate(s, 'chebel:weeks')) return;
+      var a = val('chebel:weeks'); if (!Array.isArray(a)) { s.status = 'error'; s.head = 'Unexpected format'; s.rows.push(['Problem', 'not a list']); return; }
+      var st = { bad: 0 }, T = { cash: 0, juice: 0, cheque: 0, credit: 0, purch: 0, owed: 0 }, mism = 0, off7 = 0, gaps = 0, over = 0, nodata = 0;
+      var sorted = a.slice().sort(function (x, y) { return String((x && x.weekStart) || '').localeCompare(String((y && y.weekStart) || '')); });
+      var prevEnd = null;
+      sorted.forEach(function (w) {
+        if (!w || !w.data) { nodata++; return; }
+        var o = weekTotals(w.data, st);
+        for (var k in T) T[k] += o[k];
+        if (w.revenue !== undefined && Math.abs(cents(num(w.revenue, st)) - o.rev) > 1) mism++;
+        var ds = new Date(w.weekStart), de = new Date(w.weekEnd), days = Math.round((de - ds) / 86400000) + 1;
+        if (days !== 7) off7++;
+        if (prevEnd) { var gap = Math.round((ds - prevEnd) / 86400000); if (gap > 1) gaps++; if (gap < 1) over++; }
+        prevEnd = de;
+      });
+      var rev = T.cash + T.juice + T.cheque + T.credit;
+      s.head = a.length + ' weeks · revenue ' + money(rev);
+      s.rows.push(['Number of weeks', String(a.length)]);
+      if (sorted.length && sorted[0] && sorted[sorted.length - 1]) s.rows.push(['Period covered', (sorted[0].weekStart || '?') + ' to ' + (sorted[sorted.length - 1].weekEnd || '?')]);
+      s.rows.push(['Cash sales', money(T.cash)]); s.rows.push(['Juice sales', money(T.juice)]); s.rows.push(['Cheque sales', money(T.cheque)]); s.rows.push(['Credit sales', money(T.credit)]);
+      s.rows.push(['Total revenue', money(rev)]);
+      s.rows.push(['Net purchases (offals credits deducted)', money(T.purch)]);
+      s.rows.push(['Offals / credit adjustments included', money(T.owed)]);
+      s.rows.push(['Weeks with a stored revenue that differs from recalculation', String(mism)]);
+      s.rows.push(['Weeks not exactly 7 days long', String(off7)]);
+      s.rows.push(['Gaps / overlaps between weeks', gaps + ' / ' + over]);
+      s.rows.push(['Weeks missing their detailed data', String(nodata)]);
+      s.rows.push(['Non-numeric amounts found', String(st.bad)]);
+    });
+
+    sec('draft', 'Current draft week', function (s) {
+      if (!gate(s, 'chebel:data')) return;
+      var d = val('chebel:data'), st = { bad: 0 }, o = weekTotals(d, st);
+      var dupe = arr(val('chebel:weeks')).some(function (w) { return w && w.id && w.id === d.id; });
+      s.head = (d.weekStart || '?') + ' to ' + (d.weekEnd || '?') + ' · ' + (d.status || '?');
+      s.rows.push(['Accounting period', (d.weekStart || '?') + ' to ' + (d.weekEnd || '?')]);
+      s.rows.push(['Status', String(d.status || '?')]);
+      s.rows.push(['Cash sales', money(o.cash)]); s.rows.push(['Juice sales', money(o.juice)]); s.rows.push(['Cheque sales', money(o.cheque)]);
+      s.rows.push(['Credit sales (' + o.nCredit + ' entries)', money(o.credit)]);
+      s.rows.push(['Total revenue', money(o.rev)]);
+      s.rows.push(['Net purchases (' + o.nPurch + ' entries)', money(o.purch)]);
+      s.rows.push(['Opening stock value', money(o.open)]); s.rows.push(['Closing stock value', money(o.close)]);
+      s.rows.push(['Same record also archived?', dupe ? 'YES: risk of double counting' : 'no']);
+      s.rows.push(['Non-numeric amounts found', String(st.bad)]);
+    });
+
+    sec('customers', 'Customer accounts', function (s) {
+      if (!gate(s, 'chebel:customers')) return;
+      var prof = arr(val('chebel:customers')), st = { bad: 0 }, sales = {}, pays = {}, noId = { n: 0, c: 0 };
+      blocks().forEach(function (b) { arr(b.d.creditEntries).forEach(function (e) {
+        var id = e.customerId || '', c = cents(num(e.amount, st));
+        if (!id) { noId.n++; noId.c += c; return; }
+        sales[id] = sales[id] || { n: 0, c: 0 }; sales[id].n++; sales[id].c += c;
+      }); });
+      arr(val('chebel:payments')).forEach(function (p) { var id = p.customerId || '', c = cents(num(p.amount, st)); pays[id] = pays[id] || { n: 0, c: 0 }; pays[id].n++; pays[id].c += c; });
+      var known = {};
+      s.head = prof.length + ' profiles';
+      prof.forEach(function (p) {
+        known[p.id] = true;
+        var sa = sales[p.id] || { n: 0, c: 0 }, pa = pays[p.id] || { n: 0, c: 0 }, op = cents(num(p.openingBalance, st));
+        s.rows.push([(p.name || p.id) + ' (code ' + (p.code || '?') + ')', 'opening ' + money(op) + ' · sales ' + money(sa.c) + ' (' + sa.n + ') · payments ' + money(pa.c) + ' (' + pa.n + ') · balance ' + money(op + sa.c - pa.c)]);
+      });
+      Object.keys(sales).concat(Object.keys(pays)).filter(function (id, i, a) { return a.indexOf(id) === i && !known[id] && id; }).forEach(function (id) {
+        var sa = sales[id] || { n: 0, c: 0 }, pa = pays[id] || { n: 0, c: 0 };
+        s.rows.push(['UNMATCHED customer ID "' + id + '"', 'sales ' + money(sa.c) + ' (' + sa.n + ') · payments ' + money(pa.c) + ' (' + pa.n + ') · no customer profile exists']);
+      });
+      s.rows.push(['Credit sales recorded by name only (no customer ID)', noId.n + ' entries · ' + money(noId.c)]);
+      s.rows.push(['Balances shown before any barter / offset arrangement', '(Azad is settled by barter)']);
+      s.rows.push(['Non-numeric amounts found', String(st.bad)]);
+    });
+
+    sec('credit', 'Credit ledger (other customers)', function (s) {
+      var st = { bad: 0 }, byC = {};
+      blocks().forEach(function (b) { arr(b.d.creditEntries).forEach(function (e) {
+        if (e.customerId === 'cowfish' || e.customerId === 'azad') return;
+        if (!e.client && !e.amount) return;
+        var k = String(e.client || 'Unknown').trim().toLowerCase(); byC[k] = byC[k] || { name: String(e.client || 'Unknown').trim(), sales: 0, n: 0, paid: 0, np: 0 };
+        byC[k].sales += cents(num(e.amount, st)); byC[k].n++;
+      }); });
+      var present = state('chebel:credit_ledger');
+      var led = present === 'ok' ? arr(val('chebel:credit_ledger').entries) : [];
+      var orphanPay = 0, totalPaid = 0;
+      led.forEach(function (p) { var k = String(p.client || '').trim().toLowerCase(), c = cents(num(p.amount, st)); totalPaid += c; if (!byC[k]) { byC[k] = { name: String(p.client || ''), sales: 0, n: 0, paid: 0, np: 0 }; orphanPay++; } byC[k].paid += c; byC[k].np++; });
+      var out = 0, owing = 0, over = 0, sales = 0;
+      Object.keys(byC).forEach(function (k) { var b = byC[k].sales - byC[k].paid; sales += byC[k].sales; if (b > 0) { out += b; owing++; s.detail.push(byC[k].name + ': ' + money(b)); } else if (b < 0) over++; });
+      s.head = (present === 'ok' ? led.length + ' payments' : 'ledger key ' + (present === 'absent' ? 'absent' : present)) + ' · outstanding ' + money(out);
+      s.rows.push(['Credit-ledger key', present === 'ok' ? 'present' : present]);
+      s.rows.push(['Payments recorded (count)', String(led.length)]);
+      s.rows.push(['Payments recorded (total)', money(totalPaid)]);
+      s.rows.push(['Credit sales included (excl. Cowfish, Azad)', money(sales)]);
+      s.rows.push(['Total outstanding', money(out)]);
+      s.rows.push(['Customers owing', String(owing)]);
+      s.rows.push(['Customers overpaid', String(over)]);
+      s.rows.push(['Payments with no matching customer name', String(orphanPay)]);
+      s.rows.push(['Non-numeric amounts found', String(st.bad)]);
+      if (present === 'absent') s.status = 'absent';
+    });
+
+    sec('suppliers', 'Supplier purchases and ledger', function (s) {
+      var st = { bad: 0 }, by = {};
+      blocks().forEach(function (b) { arr(b.d.purchases).forEach(function (p) {
+        var k = String(p.supplier || 'Unknown').trim().toLowerCase(); by[k] = by[k] || { name: String(p.supplier || 'Unknown').trim(), net: 0, owed: 0, n: 0, paid: 0, np: 0 };
+        var a = num(p.amount, st), c = cents(a); by[k].net += c; by[k].n++; if (a < 0 || p.isOwed === true) by[k].owed += Math.abs(c);
+      }); });
+      var present = state('chebel:supplier_ledger'), led = present === 'ok' ? arr(val('chebel:supplier_ledger').entries) : [], tot = 0;
+      led.forEach(function (p) { var k = String(p.supplier || '').trim().toLowerCase(), c = cents(num(p.amount, st)); tot += c; by[k] = by[k] || { name: String(p.supplier || ''), net: 0, owed: 0, n: 0, paid: 0, np: 0 }; by[k].paid += c; by[k].np++; });
+      var totNet = 0, totOwed = 0;
+      Object.keys(by).sort().forEach(function (k) { var b = by[k]; totNet += b.net; totOwed += b.owed; s.rows.push([b.name, 'purchases ' + money(b.net) + ' (' + b.n + ') incl. offals credits ' + money(b.owed) + ' · payments ' + money(b.paid) + ' (' + b.np + ') · balance ' + money(b.net - b.paid)]); });
+      s.head = Object.keys(by).length + ' suppliers · purchases ' + money(totNet);
+      s.rows.push(['All suppliers: net purchases', money(totNet)]);
+      s.rows.push(['Supplier-ledger key', present === 'ok' ? 'present' : present]);
+      s.rows.push(['Supplier payments recorded', led.length + ' · ' + money(tot)]);
+      s.rows.push(['Balances are before the Dadai/Socovia offset', '(settled outside this page)']);
+      var cf = val('chebel:cash_flow'), cfn = 0, cft = 0;
+      if (cf && typeof cf === 'object') Object.keys(cf).forEach(function (k) { var v = cf[k] && cf[k].supplierPayment; if (v !== undefined && v !== '') { cfn++; cft += cents(num(v, st)); } });
+      s.rows.push(['Weekly cash-flow note: supplier payments', cfn + ' weeks · ' + money(cft)]);
+      s.rows.push(['Non-numeric amounts found', String(st.bad)]);
+    });
+
+    sec('register', 'Cash register', function (s) {
+      var t = state('chebel:cash_register');
+      if (t !== 'ok') { gate(s, 'chebel:cash_register'); return; }
+      var r = val('chebel:cash_register'), st = { bad: 0 }, e = arr(r.entries);
+      // Mirrors the live app's CR_TYPES and computeCRBalances(): an unknown type is treated as cash IN, and a missing/zero bank opening shows as 1,301,006.14.
+      var MAP = { cash_sales: ['in', 'cash'], juice_in: ['in', 'cash'], cheque_in: ['in', 'bank'], credit_payment: ['in', 'cash'], bank_transfer_in: ['in', 'bank'], other_in: ['in', 'cash'],
+        supplier_cash: ['out', 'cash'], supplier_bank: ['out', 'bank'], wages: ['out', 'cash'], overhead: ['out', 'cash'], drawings: ['out', 'cash'], other_out: ['out', 'cash'],
+        cash_to_bank: ['xfer', ''], bank_to_cash: ['xfer', ''] };
+      var rawOpen = num(r.bankOpening, st), hasOpen = r.bankOpening !== undefined && r.bankOpening !== null && r.bankOpening !== '' && rawOpen !== 0;
+      var openStored = cents(rawOpen), openShown = hasOpen ? openStored : 130100614;
+      var bank = openShown, cash = 0, byType = {}, unknown = 0, minD = '', maxD = '';
+      e.forEach(function (x) {
+        var c = cents(num(x.amount, st)), m = MAP[x.type];
+        byType[x.type] = byType[x.type] || { n: 0, c: 0 }; byType[x.type].n++; byType[x.type].c += c;
+        if (x.date) { if (!minD || x.date < minD) minD = x.date; if (!maxD || x.date > maxD) maxD = x.date; }
+        if (!m) { unknown++; m = ['in', 'cash']; }
+        if (x.type === 'cash_to_bank') { cash -= c; bank += c; } else if (x.type === 'bank_to_cash') { cash += c; bank -= c; }
+        else if (m[0] === 'in') { if (m[1] === 'bank') bank += c; else cash += c; } else { if (m[1] === 'bank') bank -= c; else cash -= c; }
+      });
+      s.head = e.length + ' entries · bank ' + money(bank) + ' · cash ' + money(cash);
+      s.rows.push(['Bank opening balance stored', r.bankOpening === undefined || r.bankOpening === null || r.bankOpening === '' ? 'NOT SET in the stored record' : money(openStored)]);
+      s.rows.push(['Bank opening balance the app uses', money(openShown) + (hasOpen ? '' : ' (the app\'s built-in default, because none or zero is stored)')]);
+      s.rows.push(['Entries recorded', e.length + (minD ? ' · ' + minD + ' to ' + maxD : '')]);
+      Object.keys(byType).sort().forEach(function (k) { s.rows.push(['  ' + k, byType[k].n + ' · ' + money(byType[k].c)]); });
+      s.rows.push(['Bank balance (opening + entries)', money(bank)]);
+      s.rows.push(['Cash in hand (entries only)', money(cash)]);
+      s.rows.push(['Entries of an unrecognised type (the app counts them as cash in)', String(unknown)]);
+      s.rows.push(['Non-numeric amounts found', String(st.bad)]);
+    });
+
+    sec('stock', 'Customer-held stock', function (s) {
+      var st = { bad: 0 }, del = {}, held = {}, nd = 0, hn = 0, hv = 0;
+      blocks().forEach(function (b) {
+        arr(b.d.stockDeliveries).forEach(function (x) { var id = x.customerId || '(none)'; del[id] = del[id] || { n: 0, g: 0 }; del[id].n++; del[id].g += grams(num(x.qty, st)); nd++; });
+        arr(b.d.creditEntries).forEach(function (e) { if (e.deliveryStatus === 'on_stock') { var id = e.customerId || '(none)'; held[id] = held[id] || { n: 0, g: 0, c: 0 }; held[id].n++; held[id].g += grams(num(e.qty, st)); held[id].c += cents(num(e.amount, st)); hn++; hv += cents(num(e.amount, st)); } });
+      });
+      var ids = Object.keys(del).concat(Object.keys(held)).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort();
+      s.head = nd + ' deliveries · ' + hn + ' sales held on stock';
+      ids.forEach(function (id) { var d = del[id] || { n: 0, g: 0 }, h = held[id] || { n: 0, g: 0, c: 0 }; s.rows.push([id, 'held-on-stock sales ' + h.n + ' (' + kg(h.g) + ' kg, ' + money(h.c) + ') · deliveries ' + d.n + ' (' + kg(d.g) + ' kg)']); });
+      s.rows.push(['Total stock deliveries recorded', String(nd)]);
+      s.rows.push(['Total sales marked held on stock', hn + ' · ' + money(hv)]);
+      s.rows.push(['Non-numeric quantities found', String(st.bad)]);
+    });
+
+    sec('expenses', 'Expenses', function (s) {
+      if (!gate(s, 'chebel:monthly_expenses')) return;
+      var m = val('chebel:monthly_expenses'), st = { bad: 0 }, tot = 0, n = 0;
+      Object.keys(m).sort().forEach(function (k) { var c = 0; arr(m[k]).forEach(function (e) { c += cents(num(e.amount, st)); n++; }); tot += c; s.rows.push([k, arr(m[k]).length + ' records · ' + money(c)]); });
+      s.head = n + ' records in ' + Object.keys(m).length + ' months · ' + money(tot);
+      s.rows.push(['All months', n + ' records · ' + money(tot)]);
+      s.rows.push(['Expense categories key', state('chebel:expense_categories') === 'ok' ? 'custom list stored' : 'not stored (defaults in use)']);
+      s.rows.push(['Non-numeric amounts found', String(st.bad)]);
+    });
+
+    sec('invoices', 'Invoices', function (s) {
+      var t = state('chebel:invoices');
+      if (t === 'absent') { s.status = 'absent'; s.head = 'Key not present'; s.rows.push(['Saved invoice records', 'key absent']); return; }
+      if (t === 'unreadable') { s.status = 'error'; s.head = 'Stored text is not valid JSON'; s.rows.push(['Saved invoice records', 'not valid JSON; original text preserved']); return; }
+      if (t === 'null') { s.head = 'None saved (stored empty)'; s.rows.push(['Saved invoice records', 'stored as null: none']); return; }
+      var n = arr(val('chebel:invoices')).length; s.head = n + ' saved invoice records'; s.rows.push(['Saved invoice records', String(n)]);
+    });
+
+    sec('settings', 'Settings and configuration', function (s) {
+      var l = val('chebel:lists'), c = val('chebel:customers'), st = { bad: 0 };
+      s.head = 'lists, opening balances, numbering';
+      if (l && typeof l === 'object') Object.keys(l).sort().forEach(function (k) { s.rows.push(['List: ' + k, arr(l[k]).length + ' items']); });
+      else s.rows.push(['Lists', state('chebel:lists')]);
+      arr(c).forEach(function (p) { s.rows.push(['Customer ' + (p.name || p.id), 'opening balance ' + money(cents(num(p.openingBalance, st))) + ' · invoice counter ' + (p.rollingNo === undefined ? '?' : p.rollingNo) + ' · year ' + (p.currentYear || '?')]); });
+      var r = val('chebel:cash_register');
+      s.rows.push(['Bank opening balance', r && r.bankOpening !== undefined ? money(cents(num(r.bankOpening, st))) : 'not stored']);
+      s.rows.push(['Register auto-sync start date', r && r.autoSyncSince ? r.autoSyncSince : 'not set']);
+      var FLAGS = ['chebel:install', 'chebel:reminder_dismissed', 'chebel:icloud_enabled', 'chebel:icloud_last_sync'];
+      var flags = Object.keys(raw).filter(function (k) { return FLAGS.indexOf(k) >= 0; }).sort();
+      var others = Object.keys(raw).filter(function (k) { return EXPECTED.indexOf(k) < 0 && FLAGS.indexOf(k) < 0; }).sort();
+      s.rows.push(['App flags found (install, reminder, iCloud)', flags.length ? flags.map(function (k) { return k.replace('chebel:', '') + ' = ' + String(raw[k]).slice(0, 40); }).join(' · ') : 'none']);
+      s.rows.push(['UNRECOGNISED stored keys (all are exported)', others.length ? others.length + ': ' + others.map(function (k) { return k + ' (' + enc.encode(raw[k]).length + ' B)'; }).join(', ') : 'none']);
+    });
+
+    var flat = {};
+    sections.forEach(function (s) { flat[s.id + ' | status'] = s.status; s.rows.forEach(function (r) { flat[s.id + ' | ' + r[0]] = r[1]; }); });
+    return { sections: sections, flat: flat };
+  }
+
+  // ---------- reading storage safely ----------
+  function readLive() {
+    var out = {}, errors = [], keys = [], n;
+    try { n = localStorage.length; } catch (e) { throw new Error('Storage cannot be accessed here (' + e.message + '). Private browsing or blocked storage.'); }
+    for (var i = 0; i < n; i++) { try { var k = localStorage.key(i); if (k !== null) keys.push(k); } catch (e) { errors.push({ index: i, error: String(e.message) }); } }
+    keys.sort();
+    keys.forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null) out[k] = v; } catch (e) { errors.push({ key: k, error: String(e.message) }); } });
+    return { map: out, errors: errors };
+  }
+
+  function snapshot() {
+    if (!HAS_CRYPTO) return Promise.reject(new Error('This browser context cannot calculate SHA-256 checksums (it needs a secure https page), so this page will not create a file it cannot verify.'));
+    var rd = readLive(), live = rd.map, keys = Object.keys(live).sort(), entries = [], total = 0, chain = Promise.resolve();
+    keys.forEach(function (k) {
+      chain = chain.then(function () {
+        var raw = live[k], valid = false, value = null;
+        try { value = JSON.parse(raw); valid = true; } catch (e) { }
+        var bytes = enc.encode(raw).length; total += bytes;
+        return sha(raw).then(function (h) {
+          entries.push({ key: k, bytes: bytes, sha256: h, jsonValid: valid, parseNote: valid ? '' : 'stored text is not valid JSON; raw text kept exactly as stored', backupField: BACKUP_MAP[k] || '', raw: raw, value: valid ? value : null });
+        });
+      });
+    });
+    return chain.then(function () {
+      return sha(entries.map(function (e) { return e.key + '\t' + e.bytes + '\t' + e.sha256; }).join('\n'));
+    }).then(function (rh) {
+      var now = new Date(), sum = buildSummary(live), have = {}, crit0 = [], critBad = [];
+      entries.forEach(function (e) { have[e.key] = e; });
+      CRITICAL.forEach(function (k) { if (!have[k]) crit0.push(k); else if (!have[k].jsonValid || have[k].value === null) critBad.push(k); });
+      var obj = {
+        format: 'chebel-recovery', formatVersion: 3, tool: 'recover.html v3.3',
+        exportedAt: now.toISOString(), origin: location.origin, href: location.href,
+        standalone: (navigator.standalone === true) || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches),
+        userAgent: navigator.userAgent, keyCount: entries.length, totalBytes: total, recordsSha256: rh,
+        readErrors: rd.errors, expectedKeysAbsent: EXPECTED.filter(function (k) { return !have[k]; }),
+        criticalKeysAbsent: crit0, criticalKeysNullOrInvalid: critBad,
+        note: 'entry.raw is the exact stored string and is authoritative. entry.value is a parsed convenience copy (very large numbers or -0 may not survive parsing; raw is unaffected). recordsSha256 covers every key, size and per-key checksum. contentSha256 (last field) is the SHA-256 of this whole file as JSON text with only the contentSha256 field removed. Checksums detect accidental corruption only; they cannot prove the file is genuine, because anyone able to edit it could recompute them.',
+        summary: sum, entries: entries
+      };
+      return sha(JSON.stringify(obj)).then(function (ch) {
+        obj.contentSha256 = ch;
+        return { obj: obj, name: 'Chebel_RECOVERY_' + stamp(now) + '.json', summary: sum, errors: rd.errors, live: live, takenAt: now };
+      });
+    });
+  }
+
+  // ---------- strict structure and metadata validation of a recovery file ----------
+  function isHex(s) { return typeof s === 'string' && /^[0-9a-f]{64}$/.test(s); }
+  function isCount(n) { return typeof n === 'number' && isFinite(n) && Math.floor(n) === n && n >= 0; }
+  function isStrArr(a) { return Array.isArray(a) && a.every(function (x) { return typeof x === 'string'; }); }
+  function validateStructure(d) {
+    var E = [], i;
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return ['The top level of the file is not an object.'];
+    if (d.format !== 'chebel-recovery') E.push('format is not "chebel-recovery".');
+    if (d.formatVersion !== 3) E.push('formatVersion is ' + JSON.stringify(d.formatVersion) + ', expected 3. Files from earlier versions have no whole-file checksum; make a new file.');
+    Object.keys(d).forEach(function (k) { if (TOP_FIELDS.indexOf(k) < 0) E.push('Unexpected field "' + k + '".'); });
+    TOP_FIELDS.forEach(function (k) { if (!(k in d)) E.push('Missing field "' + k + '".'); });
+    if (typeof d.tool !== 'string' || d.tool.indexOf('recover.html') !== 0) E.push('tool field is missing or not recover.html.');
+    var t = typeof d.exportedAt === 'string' ? Date.parse(d.exportedAt) : NaN;
+    if (isNaN(t) || new Date(t).toISOString() !== d.exportedAt) E.push('exportedAt is not a valid ISO timestamp.');
+    else if (t > Date.now() + 300000) E.push('exportedAt is in the future.');
+    ['origin', 'href', 'userAgent', 'note'].forEach(function (k) { if (typeof d[k] !== 'string') E.push(k + ' must be text.'); });
+    if (typeof d.standalone !== 'boolean') E.push('standalone must be true or false.');
+    if (!isHex(d.recordsSha256)) E.push('recordsSha256 is not a 64-character hex checksum.');
+    if (!isHex(d.contentSha256)) E.push('contentSha256 is not a 64-character hex checksum.');
+    if (!Array.isArray(d.readErrors) || !d.readErrors.every(function (x) { return x && typeof x === 'object' && !Array.isArray(x) && typeof x.error === 'string'; })) E.push('readErrors is not a list of error records.');
+    ['expectedKeysAbsent', 'criticalKeysAbsent', 'criticalKeysNullOrInvalid'].forEach(function (k) { if (!isStrArr(d[k])) E.push(k + ' is not a list of text.'); });
+    if (!d.summary || typeof d.summary !== 'object' || !Array.isArray(d.summary.sections) || !d.summary.flat || typeof d.summary.flat !== 'object' || Array.isArray(d.summary.flat)) E.push('summary is missing or malformed.');
+    if (!Array.isArray(d.entries)) { E.push('entries is not a list.'); return E; }
+    var seen = {}, total = 0, keysInOrder = [], have = {};
+    d.entries.forEach(function (e, n) {
+      var w = 'entry #' + (n + 1);
+      if (!e || typeof e !== 'object' || Array.isArray(e)) { E.push(w + ' is not an object.'); return; }
+      var ek = Object.keys(e).sort().join(',');
+      if (ek !== 'backupField,bytes,jsonValid,key,parseNote,raw,sha256,value') E.push(w + ' has the wrong set of fields (' + ek + ').');
+      if (typeof e.key !== 'string' || !e.key) { E.push(w + ' has no key.'); return; }
+      w = 'entry "' + e.key + '"';
+      if (seen[e.key]) E.push(w + ' appears more than once.'); seen[e.key] = true; keysInOrder.push(e.key);
+      if (typeof e.raw !== 'string') { E.push(w + ': raw is not text.'); return; }
+      if (!isCount(e.bytes)) E.push(w + ': bytes is not a whole number.'); else { total += e.bytes; if (enc.encode(e.raw).length !== e.bytes) E.push(w + ': bytes does not equal the size of raw.'); }
+      if (!isHex(e.sha256)) E.push(w + ': sha256 is not a 64-character hex checksum.');
+      if (typeof e.jsonValid !== 'boolean') E.push(w + ': jsonValid must be true or false.');
+      if (typeof e.parseNote !== 'string' || typeof e.backupField !== 'string') E.push(w + ': parseNote/backupField must be text.');
+      var parsed, ok = false; try { parsed = JSON.parse(e.raw); ok = true; } catch (x) { }
+      if (typeof e.jsonValid === 'boolean' && e.jsonValid !== ok) E.push(w + ': jsonValid disagrees with raw.');
+      else if (ok && JSON.stringify(e.value) !== JSON.stringify(parsed)) E.push(w + ': value does not match raw.');
+      else if (!ok && e.value !== null) E.push(w + ': value must be null when raw is not valid JSON.');
+      have[e.key] = { jsonValid: ok, value: parsed };
+    });
+    if (d.keyCount !== d.entries.length) E.push('keyCount (' + d.keyCount + ') does not equal the number of entries (' + d.entries.length + ').');
+    if (d.totalBytes !== total) E.push('totalBytes (' + d.totalBytes + ') does not equal the sum of entry sizes (' + total + ').');
+    if (keysInOrder.join('\u0000') !== keysInOrder.slice().sort().join('\u0000')) E.push('entries are not in sorted key order.');
+    function same(a, b) { return Array.isArray(a) && a.join('\u0000') === b.join('\u0000'); }
+    if (!same(d.expectedKeysAbsent, EXPECTED.filter(function (k) { return !have[k]; }))) E.push('expectedKeysAbsent does not match the entries.');
+    if (!same(d.criticalKeysAbsent, CRITICAL.filter(function (k) { return !have[k]; }))) E.push('criticalKeysAbsent does not match the entries.');
+    if (!same(d.criticalKeysNullOrInvalid, CRITICAL.filter(function (k) { return have[k] && (!have[k].jsonValid || have[k].value === null); }))) E.push('criticalKeysNullOrInvalid does not match the entries.');
+    return E;
+  }
+
+  function renderSummary(sum) {
+    var h = '';
+    sum.sections.forEach(function (s) {
+      h += '<details><summary>' + esc(s.title) + '<span class="tag t-' + s.status + '">' + (s.status === 'ok' ? 'found' : s.status === 'absent' ? 'not present' : 'problem') + '</span><span class="h">' + esc(s.head) + '</span></summary><div>';
+      s.rows.forEach(function (r) { h += '<div class="r"><span class="l">' + esc(r[0]) + '</span><span class="vv">' + esc(r[1]) + '</span></div>'; });
+      h += '</div>';
+      if (s.detail.length) h += '<details><summary style="font-size:13px">Customers owing (' + s.detail.length + ')</summary><div class="det">' + s.detail.map(esc).join('<br>') + '</div></details>';
+      h += '</details>';
+    });
+    $('sum').innerHTML = h;
+  }
+
+  function render(s) {
+    var o = s.obj, ents = o.entries;
+    var chebel = ents.filter(function (e) { return e.key.indexOf('chebel:') === 0; });
+    var b = $('banner');
+    if (s.errors.length) { b.className = 'banner b-bad'; b.textContent = s.errors.length + ' stored item(s) could not be read (listed below). The rest is exported. Do not rely on this file as complete.'; }
+    else if (ents.length === 0) { b.className = 'banner b-bad'; b.textContent = 'No stored data found here. You are probably in a different browser or home-screen app than the one you normally use. Open this page from the same place you open your accounts app. Nothing has been changed.'; }
+    else if (chebel.length === 0) { b.className = 'banner b-warn'; b.textContent = 'Data found, but none of it looks like Chebel accounts. You may be in the wrong browser or app. Nothing has been changed.'; }
+    else { b.className = 'banner b-ok'; b.textContent = 'Found ' + chebel.length + ' Chebel record sets (' + fmtBytes(o.totalBytes) + '). Check the control totals below, save the file, then check it.'; }
+    var cr = $('crit'), nm = function (k) { return k.replace('chebel:', '').replace(/_/g, ' '); };
+    if (o.criticalKeysAbsent.length || o.criticalKeysNullOrInvalid.length) {
+      var m = '⚠️ INCOMPLETE RECOVERY. Critical records are missing. ';
+      if (o.criticalKeysAbsent.length) m += 'Not found in this browser: ' + o.criticalKeysAbsent.map(nm).join(', ') + '. ';
+      if (o.criticalKeysNullOrInvalid.length) m += 'Present but empty or unreadable: ' + o.criticalKeysNullOrInvalid.map(nm).join(', ') + '. ';
+      m += 'If you expect these to exist you are probably in the wrong browser or home-screen app, or the browser has cleared them. Do not treat any file made here as a full recovery.';
+      cr.textContent = m; cr.classList.remove('hide');
+      if (b.className === 'banner b-ok') { b.className = 'banner b-warn'; b.textContent = 'Found ' + chebel.length + ' Chebel record sets (' + fmtBytes(o.totalBytes) + '), but the recovery is INCOMPLETE. See the red warning below.'; }
+    } else { cr.textContent = ''; cr.classList.add('hide'); }
+    $('where').innerHTML = 'Address: <b>' + esc(o.origin) + '</b><br>Opened as: <b>' + (o.standalone ? 'home-screen app' : 'browser tab') + '</b>' +
+      (o.standalone ? '' : '<br><b style="color:#7f1d1d">If you normally use your accounts app from the home-screen icon, this is NOT the right place: a browser tab has separate storage. Go back and open this page from inside the icon app (Set, then Recovery export).</b>');
+    var h = '<table><tr><th>Key</th><th class="n">Size</th></tr>';
+    ents.forEach(function (e) { h += '<tr><td><span class="k">' + esc(e.key) + '</span>' + (e.jsonValid ? '' : '<br><span class="small">not valid JSON; kept as exact raw text</span>') + '</td><td class="n">' + fmtBytes(e.bytes) + '</td></tr>'; });
+    h += '</table>';
+    s.errors.forEach(function (er) { h += '<p class="small" style="color:#7f1d1d;margin-top:8px">Could not read ' + esc(er.key || ('item #' + er.index)) + ': ' + esc(er.error) + '</p>'; });
+    if (o.expectedKeysAbsent.length && chebel.length) h += '<p class="small" style="margin-top:10px">Not present in this browser (normal if you never used that screen or version): ' + o.expectedKeysAbsent.map(function (m) { return '<span class="k">' + esc(m.replace('chebel:', '')) + '</span>'; }).join(', ') + '</p>';
+    $('keys').innerHTML = h;
+    renderSummary(s.summary);
+
+    TEXT = JSON.stringify(o);
+    var blob = new Blob([TEXT], { type: 'application/json' });
+    try { FILE = new File([blob], s.name, { type: 'application/json' }); } catch (e) { FILE = null; }
+    window.__recoveryFile = { name: s.name };
+    $('share').disabled = !FILE || ents.length === 0; $('dl').disabled = ents.length === 0; $('txt').disabled = ents.length === 0;
+    setStatus(ents.length ? 'File ready: ' + s.name + ' (' + fmtBytes(TEXT.length) + '). Nothing has been saved yet.' : '');
+  }
+
+  function exportsOff() { $('share').disabled = true; $('dl').disabled = true; $('txt').disabled = true; }
+  function hhmmss(d) { return p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
+  function showFresh() {
+    if (!CUR) return;
+    var f = $('fresh'); f.style.color = ''; f.style.fontWeight = '';
+    f.textContent = 'Prepared at ' + hhmmss(CUR.takenAt) + ' · stored records unchanged at last check (' + hhmmss(CUR.checkedAt) + ').';
+  }
+  function markStale(why) {
+    STALE = true; FILE = null; TEXT = ''; exportsOff();
+    $('ta').value = ''; $('ta').classList.add('hide'); $('cp').classList.add('hide');
+    var b = $('banner'); b.className = 'banner b-bad';
+    b.textContent = 'Your stored records changed after this file was prepared, so the prepared copy has been withdrawn. Tap "Re-read storage" to prepare a fresh one.';
+    var f = $('fresh'); f.style.color = '#7f1d1d'; f.style.fontWeight = '700'; f.textContent = 'STALE: ' + why;
+    setStatus('Nothing was saved from the old copy.');
+  }
+  function sameMap(a, b) {
+    var ka = Object.keys(a); if (ka.length !== Object.keys(b).length) return false;
+    for (var i = 0; i < ka.length; i++) if (b[ka[i]] !== a[ka[i]]) return false;
+    return true;
+  }
+  // Synchronous on purpose: it can run inside a tap handler, so the share sheet still counts as user-initiated.
+  function checkFresh() {
+    if (!CUR || STALE) return !!CUR && !STALE;
+    var rd; try { rd = readLive(); } catch (e) { markStale('storage can no longer be read (' + e.message + ').'); return false; }
+    if (rd.errors.length !== CUR.errCount || !sameMap(CUR.live, rd.map)) { markStale('the stored records are different from the ones this file was made from.'); return false; }
+    CUR.checkedAt = new Date(); showFresh(); return true;
+  }
+
+  function load() {
+    CUR = null; STALE = false; FILE = null; TEXT = ''; exportsOff();
+    $('ta').value = ''; $('ta').classList.add('hide'); $('cp').classList.add('hide'); $('fresh').textContent = '';
+    setStatus('Reading…');
+    var p; try { p = snapshot(); } catch (e) { p = Promise.reject(e); }
+    return p.then(function (s) {
+      render(s);
+      CUR = { obj: s.obj, live: s.live, errCount: s.errors.length, takenAt: s.takenAt, checkedAt: new Date() };
+      showFresh();
+    }, function (e) {
+      $('banner').className = 'banner b-bad'; $('banner').textContent = 'Cannot create a recovery file here: ' + e.message + ' Nothing has been changed.';
+      $('crit').classList.add('hide'); $('fresh').textContent = ''; setStatus('');
+    });
+  }
+
+  window.addEventListener('storage', function () { checkFresh(); });
+  window.addEventListener('focus', function () { checkFresh(); });
+  window.addEventListener('pageshow', function () { checkFresh(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkFresh(); });
+  setInterval(function () { if (!document.hidden) checkFresh(); }, 2000);
+
+  function short() { return CUR && CUR.obj ? CUR.obj.contentSha256.slice(0, 12) : ''; }
+  $('share').onclick = function () {
+    if (!checkFresh() || !FILE) return;
+    var ok = navigator.canShare && navigator.canShare({ files: [FILE] });
+    if (!ok) { setStatus('This browser cannot share files. Use "Download file instead".'); return; }
+    var fp = short();
+    navigator.share({ files: [FILE], title: FILE.name }).then(function () {
+      setStatus('Share sheet completed. This does NOT prove the file was saved. Open Files, find ' + FILE.name + ', then use step 2 to check it. File fingerprint: ' + fp + '.');
+    }, function (e) { setStatus(e && e.name === 'AbortError' ? 'Share cancelled. Nothing was changed.' : 'Share failed (' + (e && e.message) + '). Try "Download file instead".'); });
+  };
+  $('dl').onclick = function () {
+    if (!checkFresh() || !FILE) return;
+    var url = URL.createObjectURL(FILE), a = document.createElement('a');
+    a.href = url; a.download = FILE.name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    setStatus('Download started for ' + FILE.name + '. Find it in Downloads / Files, move it to iCloud Drive, then check it in step 2. File fingerprint: ' + short() + '.');
+  };
+  $('txt').onclick = function () { if (!checkFresh() || !TEXT) return; var ta = $('ta'); ta.value = TEXT; ta.classList.remove('hide'); $('cp').classList.remove('hide'); ta.focus(); ta.select(); setStatus('Copy all of this text into a note or file. Very large; use only if sharing and downloading both fail.'); };
+  $('cp').onclick = function () { if (!checkFresh() || !TEXT) return; var ta = $('ta'); ta.select(); if (navigator.clipboard) navigator.clipboard.writeText(TEXT).then(function () { setStatus('Copied.'); }, function () { setStatus('Press and hold the text, then Copy.'); }); };
+  $('refresh').onclick = function () { load(); };
+
+  // ---------- verification of a saved file: structure, integrity, completeness ----------
+  $('verify').onchange = function (ev) {
+    var inp = ev.target, f = inp.files && inp.files[0], out = $('vres');
+    if (!f) return;
+    function show(fails, warns, oks, infos) {
+      var v = fails.length ? ['NOT VERIFIED', 'b-bad'] : warns.length ? ['VERIFIED WITH WARNINGS', 'b-warn'] : ['VERIFIED', 'b-ok'];
+      var h = '<li><div class="banner ' + v[1] + '" id="verdict">' + v[0] + '</div></li>';
+      fails.forEach(function (t) { h += '<li>❌ ' + esc(t) + '</li>'; });
+      warns.forEach(function (t) { h += '<li>⚠️ ' + esc(t) + '</li>'; });
+      oks.forEach(function (t) { h += '<li>✅ ' + esc(t) + '</li>'; });
+      infos.forEach(function (t) { h += '<li>ℹ️ ' + esc(t) + '</li>'; });
+      h += '<li class="small" style="margin-top:8px">Matching checksums show the file is not corrupted. They do not prove the accounting figures are right or that the file is genuine.</li>';
+      out.innerHTML = h; try { inp.value = ''; } catch (e) { }
+    }
+    if (!HAS_CRYPTO) { show(['Checksums cannot be calculated in this browser context (SHA-256 is unavailable; the page must be opened over https). Nothing in this file has been checked.'], [], [], []); return; }
+    out.innerHTML = '<li>Checking ' + esc(f.name) + '…</li>';
+    var r = new FileReader();
+    r.onerror = function () { show(['The file could not be read.'], [], [], []); };
+    r.onload = function () {
+      var fails = [], warns = [], oks = [], infos = [], d, text = r.result;
+      try { d = JSON.parse(text); } catch (e) { show(['Not valid JSON. The file is damaged or incomplete.'], [], [], []); return; }
+      var se = validateStructure(d);
+      if (se.length) { show(se.slice(0, 12).concat(se.length > 12 ? [(se.length - 12) + ' more structure problem(s).'] : []).map(function (t) { return 'STRUCTURE: ' + t; }), [], [], []); return; }
+      oks.push('STRUCTURE: all fields, types, counts and key lists are exactly as expected.');
+      infos.push('Recovery file v' + d.formatVersion + ': ' + d.entries.length + ' keys, exported ' + d.exportedAt);
+      var mism = 0, fileRaw = {}, chain = Promise.resolve();
+      d.entries.forEach(function (e) {
+        fileRaw[e.key] = e.raw;
+        chain = chain.then(function () { return sha(e.raw); }).then(function (h) { if (h !== e.sha256 || enc.encode(e.raw).length !== e.bytes) mism++; });
+      });
+      chain.then(function () {
+        if (mism === 0) oks.push('INTEGRITY: every key matches its own checksum.'); else fails.push('INTEGRITY: CHECKSUM MISMATCH in ' + mism + ' key(s). The file is corrupted. Do not rely on it; save a new one.');
+        return sha(d.entries.map(function (e) { return e.key + '\t' + e.bytes + '\t' + e.sha256; }).join('\n'));
+      }).then(function (rh) {
+        if (rh === d.recordsSha256) oks.push('INTEGRITY: the records checksum (all keys, sizes and checksums) matches.'); else fails.push('INTEGRITY: the records checksum does not match.');
+        var copy = JSON.parse(text); delete copy.contentSha256;
+        return sha(JSON.stringify(copy));
+      }).then(function (ch) {
+        if (ch === d.contentSha256) oks.push('INTEGRITY: the whole-file checksum matches (every field except the checksum itself).'); else fails.push('INTEGRITY: the whole-file checksum does not match. Some part of the file was changed after it was made.');
+        if (d.criticalKeysAbsent.length || d.criticalKeysNullOrInvalid.length) warns.push('This file lacks critical records. Missing: ' + (d.criticalKeysAbsent.join(', ') || 'none') + '. Empty/unreadable: ' + (d.criticalKeysNullOrInvalid.join(', ') || 'none') + '. It is not a full recovery.');
+        if (d.readErrors.length) fails.push('The file records ' + d.readErrors.length + ' storage item(s) that could not be read when it was made.');
+        var rd; try { rd = readLive(); } catch (e) { fails.push('COMPLETENESS: storage cannot be read here: ' + e.message); show(fails, warns, oks, infos); return; }
+        var live = rd.map, fileKeys = Object.keys(fileRaw);
+        var missing = Object.keys(live).filter(function (k) { return fileKeys.indexOf(k) < 0; });
+        var changed = fileKeys.filter(function (k) { return live[k] !== undefined && live[k] !== fileRaw[k]; });
+        var gone = fileKeys.filter(function (k) { return live[k] === undefined; });
+        if (missing.length) fails.push('COMPLETENESS: stored now but NOT in the file: ' + missing.join(', ') + '. Save a fresh file.'); else oks.push('COMPLETENESS: every key stored now is in the file (' + fileKeys.length + ' keys in the file, ' + Object.keys(live).length + ' stored now).');
+        if (rd.errors.length) fails.push('COMPLETENESS: ' + rd.errors.length + ' item(s) cannot be read from storage right now.');
+        if (!changed.length && !gone.length) oks.push('Identical to what is stored right now, record for record.');
+        else { if (changed.length) warns.push('Changed since the file was made (normal if the app was used): ' + changed.join(', ') + '. Save a fresh file before relying on it.'); if (gone.length) warns.push('In the file but no longer stored: ' + gone.join(', ') + '.'); }
+        var sf = buildSummary(fileRaw), sl = buildSummary(live), diff = [];
+        Object.keys(sf.flat).forEach(function (k) { if (sl.flat[k] !== sf.flat[k]) diff.push(k); });
+        Object.keys(sl.flat).forEach(function (k) { if (sf.flat[k] === undefined && diff.indexOf(k) < 0) diff.push(k); });
+        if (diff.length === 0) oks.push('COMPLETENESS: all ' + Object.keys(sf.flat).length + ' control totals in the file equal the live figures.');
+        else warns.push('COMPLETENESS: ' + diff.length + ' control total(s) differ from live storage (expected only if the app was used since): ' + diff.slice(0, 8).join('; '));
+        var self = Object.keys(sf.flat).filter(function (k) { return d.summary.flat[k] !== sf.flat[k]; }).concat(Object.keys(d.summary.flat).filter(function (k) { return sf.flat[k] === undefined; }));
+        if (self.length === 0) oks.push('The summary stored in the file agrees with the records in the file.'); else fails.push('The summary stored in the file disagrees with its own records in ' + self.length + ' place(s).');
+        show(fails, warns, oks, infos);
+      }).catch(function (e) { fails.push('Verification could not be completed: ' + (e && e.message)); show(fails, warns, oks, infos); });
+    };
+    r.readAsText(f);
+  };
+
+  load();
+})();
+</script>
+</body>
+</html>
